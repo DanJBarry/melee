@@ -3012,16 +3012,20 @@ void psClearPointJObj(HSD_Particle* particle)
     }
 }
 
+#ifdef MUST_MATCH
 typedef struct {
     HSD_JObj* jobj[8];
     HSD_Particle* particle[146];
     u8 pad[0x410];
     HSD_ObjAllocData alloc_data;
 } ParticleData;
+#endif
 
 void hsd_8039D0A0(HSD_Generator* gen)
 {
+#ifdef MUST_MATCH
     ParticleData* data = (ParticleData*) psPointJObj;
+#endif
     HSD_Particle* prev;
     HSD_Particle* prt;
     HSD_Particle* next;
@@ -3030,7 +3034,11 @@ void hsd_8039D0A0(HSD_Generator* gen)
 
     prev = NULL;
     idnum = gen->idnum;
+#ifdef MUST_MATCH
     head = &data->particle[gen->linkNo];
+#else
+    head = &hsd_804D0908[gen->linkNo];
+#endif
     prt = *head;
 
     while (prt != NULL) {
@@ -3058,13 +3066,24 @@ void hsd_8039D0A0(HSD_Generator* gen)
 
             if (prt->kind & 0x8000) {
                 s32 jidx = (prt->kind >> 12) & 7;
+#ifdef MUST_MATCH
                 if (data->jobj[jidx] != NULL) {
                     HSD_JObjUnref(data->jobj[jidx]);
                     data->jobj[jidx] = NULL;
                 }
+#else
+                if (psPointJObj[jidx] != NULL) {
+                    HSD_JObjUnref(psPointJObj[jidx]);
+                    psPointJObj[jidx] = NULL;
+                }
+#endif
             }
 
+#ifdef MUST_MATCH
             HSD_ObjFree(&data->alloc_data, prt);
+#else
+            HSD_ObjFree(&hsd_804D0F60.alloc_data, prt);
+#endif
             numActiveParticles--;
         } else {
             prev = prt;
